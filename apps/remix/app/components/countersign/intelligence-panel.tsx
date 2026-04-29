@@ -41,9 +41,9 @@ export const IntelligencePanel = ({ envelopeId, recipientEmail }: IntelligencePa
     });
   };
 
-  const { data, isLoading } = trpc.countersign.analyzeEnvelope.useQuery(
+  const { data, isLoading, isError } = trpc.countersign.analyzeEnvelope.useQuery(
     { envelopeId, recipientEmail },
-    { enabled: !!envelopeId },
+    { enabled: !!envelopeId, retry: 1 },
   );
 
   if (isLoading) {
@@ -55,8 +55,13 @@ export const IntelligencePanel = ({ envelopeId, recipientEmail }: IntelligencePa
     );
   }
 
-  if (!data) {
-    return null;
+  if (isError || !data) {
+    return (
+      <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+        <span className="font-semibold text-foreground">Document Review</span>
+        <p className="mt-1">AI review unavailable for this document.</p>
+      </div>
+    );
   }
 
   return (

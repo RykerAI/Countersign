@@ -14,7 +14,7 @@ export const forwardDocument = async ({
   envelopeId,
   senderId,
   targetEmail,
-  targetLabel: _targetLabel,
+  targetLabel,
 }: ForwardDocumentOptions): Promise<void> => {
   const envelope = await prisma.envelope.findUnique({
     where: { id: envelopeId },
@@ -46,8 +46,8 @@ export const forwardDocument = async ({
 
   const senderName = envelope.user.name || envelope.user.email;
   const subject = `${envelope.title} — forwarded by ${senderName}`;
-  const bodyText = 'Please find the signed document attached.';
-  const bodyHtml = '<p>Please find the signed document attached.</p>';
+  const bodyText = `Hi ${targetLabel},\n\nPlease find the signed document attached.\n\n${senderName}`;
+  const bodyHtml = `<p>Hi ${targetLabel},</p><p>Please find the signed document attached.</p><p>${senderName}</p>`;
 
   const attachments = await Promise.all(
     envelope.envelopeItems.map(async (item) => {

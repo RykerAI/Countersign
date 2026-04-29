@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CheckIcon, PlusIcon, XIcon } from 'lucide-react';
 
@@ -22,12 +22,20 @@ export const ForwardingSettings = () => {
     }
   }, [preferences]);
 
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const { mutate: upsert, isPending } = trpc.countersign.upsertSignerPreferences.useMutation({
     onSuccess: () => {
       setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
     },
   });
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current !== null) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   const updateTarget = (index: number, field: keyof Target, value: string) => {
     setTargets((prev) => prev.map((t, i) => (i === index ? { ...t, [field]: value } : t)));
@@ -41,7 +49,7 @@ export const ForwardingSettings = () => {
     setTargets((prev) => [...prev, { label: '', email: '' }]);
   };
 
-  const isValid = targets.every((t) => t.email.trim().length > 0);
+  const isValid = targets.every((t) => t.email.trim().length > 0 && t.label.trim().length > 0);
 
   return (
     <div className="flex flex-col gap-4">

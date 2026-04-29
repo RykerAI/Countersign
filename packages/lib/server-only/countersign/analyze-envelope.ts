@@ -23,8 +23,6 @@ export const analyzeEnvelope = async ({
   envelopeId,
   recipientEmail,
 }: AnalyzeEnvelopeOptions): Promise<DocumentReviewResult | null> => {
-  console.log('[countersign] analyzeEnvelope called', { envelopeId, recipientEmail });
-
   const envelope = await prisma.envelope.findUnique({
     where: { id: envelopeId },
     include: {
@@ -35,15 +33,7 @@ export const analyzeEnvelope = async ({
     },
   });
 
-  console.log(
-    '[countersign] envelope found:',
-    !!envelope,
-    'items:',
-    envelope?.envelopeItems?.length ?? 0,
-  );
-
   if (!envelope || envelope.envelopeItems.length === 0) {
-    console.log('[countersign] returning null — no envelope or no items');
     return null;
   }
 
@@ -51,17 +41,6 @@ export const analyzeEnvelope = async ({
   const pdfBytes = await getFileServerSide(item.documentData);
 
   const documentHash = crypto.createHash('sha256').update(Buffer.from(pdfBytes)).digest('hex');
-
-  // Return cached result immediately if available
-  const cached = await prisma.documentReview.findUnique({ where: { documentHash } });
-  if (cached) {
-    return {
-      summary: cached.summary as string[],
-      flaggedClauses: cached.flaggedClauses as DocumentReviewResult['flaggedClauses'],
-      documentType: cached.documentType ?? null,
-      diff: null,
-    };
-  }
 
   // Extract text from PDF
   let documentText = envelope.title;
@@ -114,10 +93,6 @@ export const analyzeEnvelope = async ({
     }
   }
 
-  console.log(
-    '[countersign] calling getOrCreateDocumentReview, apiKey set:',
-    !!process.env.ANTHROPIC_API_KEY,
-  );
   return getOrCreateDocumentReview({
     documentHash,
     documentText,

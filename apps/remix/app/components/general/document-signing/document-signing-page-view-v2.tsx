@@ -119,7 +119,7 @@ export const DocumentSigningPageViewV2 = () => {
 
           <div
             className={cn(
-              'flex flex-1 flex-col overflow-hidden py-4',
+              'flex flex-1 flex-col overflow-y-auto py-4',
               isSidebarCollapsed && 'invisible w-0',
             )}
           >
@@ -230,6 +230,8 @@ export const DocumentSigningPageViewV2 = () => {
                 )}
               </div>
             )}
+
+            <Separator className="my-4" />
 
             <div className="px-4 pb-4">
               <IntelligencePanel envelopeId={envelope.id} recipientEmail={recipient.email} />

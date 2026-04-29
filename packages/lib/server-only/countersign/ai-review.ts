@@ -73,9 +73,13 @@ export const getOrCreateDocumentReview = async ({
 
     const response = await client.messages.create({
       model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
+      max_tokens: 2048,
       system:
-        'You are a legal document analyst helping signers understand what they are about to sign. Be plain, concise, and helpful. This is not legal advice.',
+        'You are a legal document analyst. Your job is not to summarize — it is to protect the person about to sign. ' +
+        'For each clause: identify what type of clause it is, whether its terms are standard for this document type, ' +
+        'whether anything is missing that should be present (e.g. a non-compete with no geographic scope, an arbitration ' +
+        'clause with no opt-out, an auto-renewal with no notice period), and flag anything that shifts risk onto the ' +
+        'signer in a way they may not expect. Be plain and direct. This is not legal advice.',
       tools: [
         {
           name: 'submit_document_review',
@@ -153,7 +157,7 @@ export const getOrCreateDocumentReview = async ({
 
     return review;
   } catch (err) {
-    console.error('[countersign] getOrCreateDocumentReview error:', err);
+    console.error('countersign: document review failed', err instanceof Error ? err.message : err);
     return null;
   }
 };
